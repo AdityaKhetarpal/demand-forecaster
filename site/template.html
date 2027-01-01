@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Demand Forecaster: how much should each shop order?</title>
+<meta name="description" content="{{description}}">
+<meta property="og:title" content="Demand Forecaster">
+<meta property="og:description" content="{{description}}">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/barlow-semi-condensed-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+{{css}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="wrap top">
+  <b>Demand Forecaster</b>
+  <nav aria-label="Page"><a href="#results">Results</a><a href="#method">How it works</a><a href="https://github.com/AdityaKhetarpal/demand-forecaster">Code</a></nav>
+</div>
+<main id="main">
+<div class="wrap hero">
+  <h1>How much should each shop order this week?</h1>
+  <p class="lede">{{lede}}</p>
+  <div class="desk">
+    <div class="ask">
+      <label>Item and shop<select id="item"></select></label>
+      <label>Units on the shelf now<input id="shelf" type="number" min="0" step="1" inputmode="numeric"></label>
+      <div class="label" aria-live="polite">
+        <div class="what">Order</div>
+        <output id="order" for="item shelf"></output>
+        <div class="sum" id="sum"></div>
+      </div>
+    </div>
+    <div class="see">
+      <figure>
+        <figcaption>Units sold per day</figcaption>
+        <ul class="key"><li><i class="dot" style="color:#8c9a93"></i>Sold</li><li><i style="color:#00754f"></i>Forecast</li></ul>
+        <div class="plot" id="itemplot"></div>
+      </figure>
+      <p class="after" id="after"></p>
+    </div>
+  </div>
+  <p class="small soft" style="margin-top:.9rem">{{sample_note}}</p>
+</div>
+
+<section class="wash" id="results"><div class="wrap">
+  <h2>{{forecast_head}}</h2>
+  <p>{{forecast_text}}</p>
+  <div class="two">
+    <figure>
+      <figcaption>Competition error score, lower is better</figcaption>
+      <ul class="bars">{{score_bars}}</ul>
+      <p class="small soft" style="margin-top:1rem">{{score_note}}</p>
+    </figure>
+    <figure>
+      <figcaption>Units sold per day, all ten shops</figcaption>
+      <ul class="key"><li><i class="dot" style="color:#15211c"></i>Sold</li><li><i style="color:#00754f"></i>Forecast</li><li><i style="color:#8c9a93"></i>Last week repeated</li></ul>
+      <div class="plot" id="totalplot"></div>
+    </figure>
+  </div>
+  <details>
+    <summary>Error by category and by week ahead</summary>
+    <p class="small soft">Units missed, over or under, as a share of units sold, for single items in single shops.</p>
+    <div class="scroll">{{wape_table}}</div>
+  </details>
+</div></section>
+
+<section><div class="wrap">
+  <h2>{{stock_head}}</h2>
+  <p>{{stock_text}}</p>
+  <div class="dials">
+    <label>Profit on each sale: <output id="marginout"></output><input id="margin" type="range" min="10" max="50" step="1" value="25"></label>
+    <label>Cost of holding stock, per day: <output id="holdingout"></output><input id="holding" type="range" min="0.1" max="0.6" step="0.05" value="0.3"></label>
+  </div>
+  <p class="small soft">Both are a share of the shelf price. They are my assumptions, because the data has no costs, so move them to match your shop.</p>
+  <p class="verdict" id="verdict" aria-live="polite"></p>
+  <figure>
+    <ul class="key"><li><i class="box" style="color:#d9540b"></i>Profit lost to empty shelves</li><li><i class="box" style="color:#2f74c8"></i>Cost of holding stock</li></ul>
+    <ul class="bars costs" id="costbars"></ul>
+  </figure>
+  <details>
+    <summary>The numbers at 25% profit and 0.3% a day</summary>
+    {{stock_table}}
+  </details>
+</div></section>
+
+<section class="wash" id="method"><div class="wrap">
+  <h2>How it works</h2>
+  <div class="notes">{{method}}</div>
+</div></section>
+
+<section><div class="wrap">
+  <h2>What I learned</h2>
+  <div class="notes">{{learned}}</div>
+  <h3 style="margin-top:2.75rem">Limits</h3>
+  <ul class="plain">{{limits}}</ul>
+</div></section>
+</main>
+<footer><div class="wrap small">
+  <p>{{data_note}}</p>
+  <p>Built by <a href="https://adityakhetarpal.vercel.app">Aditya Khetarpal</a>. <a href="https://github.com/AdityaKhetarpal/demand-forecaster">Code and full results on GitHub</a>.</p>
+</div></footer>
+<script type="application/json" id="data">{{data}}</script>
+<script type="module">
+{{js}}
+</script>
+</body>
+</html>

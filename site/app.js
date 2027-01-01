@@ -31,7 +31,7 @@ function lineChart(host, { days, series, cut, decimals = 0, describe }) {
   const L = 12 + 8 * tick(max).length, R = 8, T = 22, B = 26, n = days.length;
   const x = (i) => L + ((W - L - R) * i) / (n - 1), y = (v) => T + (H - T - B) * (1 - v / max);
   const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": describe, tabindex: 0 }, host);
-  const parts = max === 3 || max === 6 ? 3 : max === 5 || max === 10 ? 5 : 4;
+  const lead = max / 10 ** Math.floor(Math.log10(max) + 1e-9), parts = max === 1 ? 1 : max === 2 ? 2 : { 1: 5, 3: 3, 5: 5, 6: 3 }[Math.round(lead)] || 4;
   for (let k = 0; k <= parts; k++) {
     const v = (max * k) / parts;
     el("line", { x1: L, x2: W - R, y1: y(v), y2: y(v), stroke: k ? "#e3e8e5" : "#aab5af" }, svg);
@@ -129,7 +129,7 @@ const name = (e) => {
 for (const kind in KINDS) {
   const group = document.createElement("optgroup");
   group.label = { FOODS: "Food", HOBBIES: "Hobbies", HOUSEHOLD: "Household" }[kind];
-  D.examples.forEach((e, i) => e.category === kind && group.append(new Option(`${name(e)} (${e.speed} seller)`, i)));
+  D.examples.forEach((e, i) => e.category === kind && group.append(new Option(`${name(e).replace(" item", "").replace(" shop", "")} (${e.speed})`, i)));
   $("item").append(group);
 }
 $("item").value = D.first;

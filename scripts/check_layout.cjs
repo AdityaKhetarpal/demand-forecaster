@@ -34,7 +34,7 @@ async function checkSize(browser, [width, height], problems) {
   }
   await page.fill("#shelf", "99999");
   await check("a full shelf");
-  for (const [margin, holding] of [["5", "0.05"], ["60", "1"], ["25", "0.3"]]) {
+  for (const [margin, holding] of [["10", "0.1"], ["50", "0.6"], ["25", "0.3"]]) {
     await page.fill("#margin", margin);
     await page.fill("#holding", holding);
     await check(`costs ${margin} and ${holding}`);
