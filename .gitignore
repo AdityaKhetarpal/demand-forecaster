@@ -1,0 +1,8 @@
+data/
+work/
+__pycache__/
+*.egg-info/
+node_modules/
+package-lock.json
+.pytest_cache/
+.ruff_cache/

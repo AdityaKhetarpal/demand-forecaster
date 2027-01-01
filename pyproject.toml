@@ -1,0 +1,25 @@
+[project]
+name = "demand-forecaster"
+version = "1.0.0"
+description = "Daily sales forecasts for every item in every store, turned into a weekly stock order."
+requires-python = ">=3.11"
+license = { text = "MIT" }
+dependencies = ["lightgbm>=4.5", "numpy>=2.0", "pyarrow>=17"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "ruff>=0.8"]
+
+[project.scripts]
+forecaster = "forecaster.cli:main"
+
+[tool.setuptools]
+packages = ["forecaster"]
+
+[tool.ruff]
+line-length = 118
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+
+[tool.ruff.lint.per-file-ignores]
+"scripts/build_site.py" = ["E501"]  # lines of HTML

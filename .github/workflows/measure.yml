@@ -1,0 +1,66 @@
+name: Measure on the real data
+
+# Downloads the M5 data, trains every model on 20 machines at once, then measures them on one.
+# Only the summary numbers are kept. The data is never stored in this repository.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      parts: ${{ steps.list.outputs.parts }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - run: pip install -q -e .
+      - id: list
+        run: echo "parts=$(forecaster parts)" >> "$GITHUB_OUTPUT"
+
+  train:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      matrix:
+        part: ${{ fromJson(needs.plan.outputs.parts) }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - run: pip install -q -e .
+      - run: forecaster train "${{ matrix.part }}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: models-${{ strategy.job-index }}
+          path: work/
+          retention-days: 3
+
+  measure:
+    needs: train
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - run: pip install -q -e .
+      - uses: actions/download-artifact@v4
+        with:
+          path: work
+          pattern: models-*
+          merge-multiple: true
+      - run: forecaster run --out results/results.json
+      - name: Print the results, so they can be read in this log
+        run: python -c "print('RESULTS ' + open('results/results.json').read())"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: results
+          path: results/results.json

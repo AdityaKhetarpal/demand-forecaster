@@ -1,0 +1,28 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - run: pip install -q -e ".[dev]"
+      - name: Lint
+        run: ruff check . && ruff format --check .
+      - name: Test the method on made-up shops with a known answer
+        run: pytest -q
+      - name: Check the website and README match the results
+        if: hashFiles('results/results.json') != ''
+        run: python scripts/build_site.py && git diff --exit-code web README.md
+      - name: Check the page fits every screen size
+        run: npm install --no-save --silent playwright && node scripts/check_layout.cjs
