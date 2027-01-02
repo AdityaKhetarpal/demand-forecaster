@@ -15,7 +15,7 @@
 html { -webkit-text-size-adjust: 100%; scroll-padding-top: 1rem; }
 body { margin: 0; background: var(--page); color: var(--ink); font: 400 1.0625rem/1.55 Barlow, system-ui, sans-serif; }
 h1, h2, h3 { font-family: var(--head); font-weight: 700; line-height: 1.1; text-wrap: balance; margin: 0; }
-h1 { font-size: clamp(2.2rem, 5.4vw, 3.9rem); letter-spacing: -.012em; max-width: 15ch; }
+h1 { font-size: clamp(1.9rem, 3.8vw, 2.75rem); letter-spacing: -.012em; }
 h2 { font-size: clamp(1.6rem, 3.2vw, 2.25rem); max-width: 24ch; }
 h3 { font-size: 1.2rem; }
 p { margin: 0; max-width: 64ch; text-wrap: pretty; }
@@ -36,18 +36,23 @@ section > .wrap > h2 + p { margin-top: .9rem; }
 .small { font-size: .9375rem; }
 
 /* the order desk */
-.hero { padding-block: clamp(1.25rem, 3vw, 2.5rem) clamp(2.5rem, 5vw, 4rem); }
-.hero .lede { font-size: clamp(1.1rem, 1.7vw, 1.25rem); margin-top: 1rem; max-width: 56ch; }
-.desk { margin-top: clamp(1.5rem, 3vw, 2.5rem); display: grid; grid-template-columns: minmax(0, 20rem) minmax(0, 1fr); border: 1px solid var(--rule); border-radius: 6px; }
-.ask { padding: 1.4rem; display: flex; flex-direction: column; gap: 1.1rem; border-right: 1px solid var(--rule); }
-.see { padding: 1.4rem; min-width: 0; }
+.hero { padding-block: clamp(.5rem, 1vw, .75rem) clamp(2.5rem, 5vw, 4rem); }
+.hero .lede { margin-top: .6rem; max-width: 84ch; }
+.desk { margin-top: 1rem; display: grid; grid-template: "ask see" auto "costs see" 1fr / minmax(0, 20rem) minmax(0, 1fr); border: 1px solid var(--rule); border-radius: 6px; }
+.ask { grid-area: ask; padding: 1.25rem; display: flex; flex-direction: column; gap: .9rem; }
+.costs-in { grid-area: costs; padding: 0 1.25rem 1rem; }
+.costs-in input { height: 2.25rem; }
+.error { color: #a83a00; font-weight: 500; font-size: .9375rem; }
+.error:not(:empty) { margin-top: .35rem; }
+input[aria-invalid=true] { border: 2px solid #a83a00; }
+.see { grid-area: see; padding: 1.25rem; min-width: 0; border-left: 1px solid var(--rule); display: grid; gap: .75rem; align-content: start; }
+.see .after { font-weight: 500; min-height: 3.1em; max-width: none; }
 label, .field { display: block; font-weight: 500; }
 select, input[type=number] { font: inherit; width: 100%; min-height: 2.9rem; margin-top: .35rem; padding: .4rem .7rem; border: 1px solid #83928a; border-radius: 4px; background: var(--page); color: inherit; }
-.label { background: var(--label); border-bottom: 5px solid var(--label-edge); border-radius: 3px; padding: .9rem 1.1rem 1rem; }
+.label { background: var(--label); border-bottom: 5px solid var(--label-edge); border-radius: 3px; padding: .7rem 1rem .8rem; display: flex; gap: 1rem; align-items: center; }
 .label .what { font-weight: 500; }
-.label output { display: block; font: 700 clamp(3.4rem, 8vw, 4.6rem)/.95 var(--head); }
-.label .sum { font-size: .9375rem; margin-top: .35rem; }
-.after { margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--rule); }
+.label output { display: block; font: 700 3.9rem/.95 var(--head); min-width: 2ch; font-variant-numeric: tabular-nums; }
+.label .sum { font-size: .9375rem; line-height: 1.35; }
 
 /* charts */
 figure { margin: 0; min-width: 0; }
@@ -59,6 +64,7 @@ figcaption { font-weight: 600; margin-bottom: .35rem; }
 .plot { position: relative; touch-action: pan-y; }
 .plot svg { display: block; width: 100%; height: auto; overflow: visible; }
 .plot text { font: 400 13px Barlow, sans-serif; fill: var(--soft); }
+.plot text.value { font-weight: 600; fill: var(--ink); }
 .tip { position: absolute; pointer-events: none; background: var(--ink); color: #fff; padding: .45rem .65rem; border-radius: 4px; font-size: .875rem; line-height: 1.4; white-space: nowrap; top: 0; }
 .tip[hidden] { display: none; }
 
@@ -96,9 +102,12 @@ footer { border-top: 1px solid var(--rule); padding-block: 1.75rem 2.5rem; }
 footer p + p { margin-top: .5rem; }
 
 @media (max-width: 800px) {
-  .desk, .two, .notes { grid-template-columns: minmax(0, 1fr); }
-  .ask { border-right: 0; border-bottom: 1px solid var(--rule); }
-  .ask, .see { padding: 1.1rem; }
+  .two, .notes { grid-template-columns: minmax(0, 1fr); }
+  .desk { grid-template: "ask" "see" "costs" / minmax(0, 1fr); }
+  .ask, .see { padding: 1rem; }
+  .ask { padding-bottom: 0; }
+  .see { border-left: 0; }
+  .costs-in { padding: 1rem; border-top: 1px solid var(--rule); }
 }
 @media (max-width: 560px) {
   .dials { grid-template-columns: minmax(0, 1fr); }

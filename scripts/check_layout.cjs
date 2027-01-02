@@ -1,4 +1,5 @@
-// Fails if any part of the page is off screen or scrolls sideways, at phone to desktop widths.
+// Fails if any part of the page is off screen or scrolls sideways, at phone to desktop widths, or if the order tool
+// tells a different story from a shop worked out here, unit by unit.
 const { chromium } = require("playwright");
 const path = require("path");
 
@@ -19,6 +20,57 @@ const wide = () => {
   return [...new Set(bad)];
 };
 
+/* Sell one unit at a time. The truck arrives before the fourth day opens. */
+function shop(shelf, order, sales) {
+  let early = 0, late = 0;
+  sales.forEach((wanted, day) => {
+    if (day === 3) shelf += order;
+    for (let u = 0; u < wanted; u++) {
+      if (shelf > 0) shelf--;
+      else if (day < 3) early++;
+      else late++;
+    }
+  });
+  return { early, late, left: shelf };
+}
+
+async function checkStory(browser, problems) {
+  const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+  await page.goto("file://" + path.join(__dirname, "..", "web", "index.html"));
+  const data = JSON.parse(await page.textContent("#data"));
+  let stories = 0;
+  const seen = async () => ({ order: await page.textContent("#order"), after: await page.textContent("#after") });
+  for (const [i, e] of data.examples.entries()) {
+    await page.selectOption("#item", String(i));
+    for (const shelf of [0, Math.round(e.targets.model * 0.3), e.targets.model, 999]) {
+      await page.fill("#shelf", String(shelf));
+      const { order, after } = await seen();
+      const want = Math.max(0, e.targets.model - shelf), r = shop(shelf, want, e.actual.slice(0, 10)), lost = r.early + r.late;
+      const right = lost
+        ? after.includes("would have run out") && new RegExp(`lost(?: you)? ${lost} sale`).test(after) && after.includes("before the truck") === r.early > 0
+        : after.includes(`enough, with ${r.left} left`);
+      if (+order !== want || !right) problems.push(`item ${i}, shelf ${shelf}: order ${order}, "${after}", wanted ${want} ${JSON.stringify(r)}`);
+      stories++;
+    }
+  }
+  await page.selectOption("#item", String(data.first));
+  for (const text of ["", "-5", "3.7", "1000"]) {
+    await page.fill("#shelf", text);
+    const { order } = await seen();
+    if (order !== "?" || !(await page.isVisible("#shelf-error"))) problems.push(`shelf "${text}" gave the order ${order}`);
+  }
+  await page.fill("#shelf", "0");
+  const orders = [];
+  for (const margin of ["10", "25", "50"]) {
+    await page.fill("#desk-margin", margin);
+    if ((await page.inputValue("#margin")) !== margin) problems.push("the two profit sliders disagree");
+    orders.push(+(await page.textContent("#order")));
+  }
+  if (!(orders[0] < orders[1] && orders[1] < orders[2])) problems.push(`a dearer empty shelf should mean a bigger order: ${orders}`);
+  console.log(`${stories} orders checked against a shop worked out by hand; orders at 10%, 25% and 50% profit: ${orders.join(", ")}`);
+  await page.close();
+}
+
 async function checkSize(browser, [width, height], problems) {
   const page = await browser.newPage({ viewport: { width, height } });
   page.on("pageerror", (e) => problems.push(`${width}: ${e.message}`));
@@ -32,7 +84,7 @@ async function checkSize(browser, [width, height], problems) {
     await page.selectOption("#item", item);
     await check(`item ${item}`);
   }
-  await page.fill("#shelf", "99999");
+  await page.fill("#shelf", "999");
   await check("a full shelf");
   for (const [margin, holding] of [["10", "0.1"], ["50", "0.6"], ["25", "0.3"]]) {
     await page.fill("#margin", margin);
@@ -60,6 +112,7 @@ async function checkSize(browser, [width, height], problems) {
   const browser = await chromium.launch(process.env.CI ? { channel: "chrome" } : {});
   const problems = [];
   await Promise.all(sizes.map((size) => checkSize(browser, size, problems)));
+  await checkStory(browser, problems);
   await browser.close();
   problems.forEach((p) => console.error(p));
   console.log(`${sizes.length} screen sizes checked, ${problems.length} problems`);

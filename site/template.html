@@ -26,20 +26,33 @@
   <div class="desk">
     <div class="ask">
       <label>Item and shop<select id="item"></select></label>
-      <label>Units on the shelf now<input id="shelf" type="number" min="0" step="1" inputmode="numeric"></label>
+      <div>
+        <label for="shelf">Units on the shelf now</label>
+        <input id="shelf" type="number" min="0" max="999" step="1" inputmode="numeric" aria-describedby="shelf-error">
+        <p class="error" id="shelf-error" role="alert"></p>
+      </div>
       <div class="label" aria-live="polite">
-        <div class="what">Order</div>
-        <output id="order" for="item shelf"></output>
+        <div><div class="what">Order</div><output id="order" for="item shelf desk-margin desk-holding"></output></div>
         <div class="sum" id="sum"></div>
       </div>
     </div>
     <div class="see">
+      <p class="after" id="after" aria-live="polite"></p>
+      <figure id="stock">
+        <figcaption>Units on the shelf at closing time</figcaption>
+        <ul class="key"><li><i class="box" style="color:#00754f"></i>Left on the shelf</li><li><i class="box" style="color:#d9540b"></i>Sales lost that day</li></ul>
+        <div class="plot" id="stockplot"></div>
+      </figure>
       <figure>
         <figcaption>Units sold per day</figcaption>
-        <ul class="key"><li><i class="dot" style="color:#8c9a93"></i>Sold</li><li><i style="color:#00754f"></i>Forecast</li></ul>
+        <ul class="key"><li><i class="dot" style="color:#6f7d76"></i>Sold</li><li><i style="color:#00754f"></i>Forecast</li><li><i class="box" style="color:#fff0a8"></i>10 days this order covers</li></ul>
         <div class="plot" id="itemplot"></div>
       </figure>
-      <p class="after" id="after"></p>
+    </div>
+    <div class="costs-in">
+      <label>Profit on each sale: <output data-out="margin"></output><input id="desk-margin" data-cost="margin" type="range" min="10" max="50" step="1" value="25"></label>
+      <label>Cost of holding stock, per day: <output data-out="holding"></output><input id="desk-holding" data-cost="holding" type="range" min="0.1" max="0.6" step="0.05" value="0.3"></label>
+      <p class="small soft">Both are a share of the shelf price.</p>
     </div>
   </div>
   <p class="small soft" style="margin-top:.9rem">{{sample_note}}</p>
@@ -71,10 +84,10 @@
   <h2>{{stock_head}}</h2>
   <p>{{stock_text}}</p>
   <div class="dials">
-    <label>Profit on each sale: <output id="marginout"></output><input id="margin" type="range" min="10" max="50" step="1" value="25"></label>
-    <label>Cost of holding stock, per day: <output id="holdingout"></output><input id="holding" type="range" min="0.1" max="0.6" step="0.05" value="0.3"></label>
+    <label>Profit on each sale: <output data-out="margin"></output><input id="margin" data-cost="margin" type="range" min="10" max="50" step="1" value="25"></label>
+    <label>Cost of holding stock, per day: <output data-out="holding"></output><input id="holding" data-cost="holding" type="range" min="0.1" max="0.6" step="0.05" value="0.3"></label>
   </div>
-  <p class="small soft">Both are a share of the shelf price. They are my assumptions, because the data has no costs, so move them to match your shop.</p>
+  <p class="small soft">Both are a share of the shelf price. They are my assumptions, because the data has no costs, so move them to match your shop. They also set the order at the top of the page.</p>
   <p class="verdict" id="verdict" aria-live="polite"></p>
   <figure>
     <ul class="key"><li><i class="box" style="color:#d9540b"></i>Profit lost to empty shelves</li><li><i class="box" style="color:#2f74c8"></i>Cost of holding stock</li></ul>

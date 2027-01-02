@@ -116,11 +116,11 @@ REPO = "https://github.com/AdityaKhetarpal/demand-forecaster"
 WORDS = {
     "description": f"Daily sales forecasts for 30,490 item and shop pairs, turned into a weekly stock order. "
     f"{saving('last_week_plain')} cheaper than ordering the same as last week in a 12-week simulation on real Walmart sales.",
-    "lede": f"Pick an item and say what is on the shelf. The model forecasts its sales and suggests an order that balances "
-    f"empty shelves against unsold stock. On real Walmart sales, its orders cost {saving('last_week_plain')} less than "
-    f"ordering the same as last week.",
+    "lede": f"Pick an item and say what is on the shelf. The model weighs empty shelves against unsold stock. On real "
+    f"Walmart sales, its orders cost {saving('last_week_plain')} less than ordering the same as last week.",
     "sample_note": f"A random sample of {len(R['examples'])} of the 30,490 item and shop pairs. The order is placed for "
-    f"{day(R['test_dates'][0])}, and the models had seen nothing from that day on. The data hides product names.",
+    f"{day(R['test_dates'][0])}, and the models had seen nothing from that day on. The truck comes on "
+    f"the fourth day and the next one a week later. The data hides product names.",
     "forecast_head": "The forecast makes a third less error than repeating last week",
     "forecast_text": f"The data comes from the M5 forecasting competition, so I scored the model on the same 28 final days, "
     f"{day(R['test_dates'][0])} to {day(R['test_dates'][1])}, and with the same formula. Its score of {SCORE:.3f} falls "
@@ -205,6 +205,8 @@ def page_data() -> dict:
         )
     )
     first = fast[len(fast) // 2]
+    at = STOCK["dials"]["model"].index(POLICY["model"]["dial"])
+    assert all(e["model_targets"][at] == e["targets"]["model"] for e in ex)
     return {
         "test_dates": R["test_dates"],
         "examples": ex,
