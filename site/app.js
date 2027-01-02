@@ -296,3 +296,14 @@ worth();
 let width = innerWidth;
 addEventListener("resize", () => { if (innerWidth !== width) { width = innerWidth; draw(); } });
 document.fonts?.ready.then(draw);
+
+// The demo opens over the page. Without JavaScript the link opens the video file.
+const demo = $("demo"), video = demo.querySelector("video");
+$("watch").addEventListener("click", (e) => {
+  e.preventDefault();
+  demo.showModal();
+  video.play().catch(() => {});
+});
+$("demo-x").addEventListener("click", () => demo.close());
+demo.addEventListener("click", (e) => { if (e.target === demo) demo.close(); });
+demo.addEventListener("close", () => video.pause());
