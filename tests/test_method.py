@@ -124,11 +124,6 @@ def test_no_stock_appears_or_vanishes(shop):
     assert (out.lost >= 0).all() and (out.stock >= 0).all()
 
 
-def test_dearer_stock_means_a_lower_service_level():
-    assert orders.critical_ratio(0.25, 0.003) == pytest.approx(0.9225, abs=1e-3)
-    assert orders.critical_ratio(0.25, 0.01) < orders.critical_ratio(0.25, 0.003)
-
-
 def test_the_whole_run_from_start_to_finish(tmp_path, monkeypatch):
     """Every step on made-up shops with tiny models, so a broken step shows up here first."""
     from forecaster import cli

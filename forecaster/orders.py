@@ -11,7 +11,6 @@ target is a high quantile of 10-day demand, so the model is trained on exactly t
 from __future__ import annotations
 
 from dataclasses import dataclass
-from statistics import NormalDist
 
 import lightgbm as lgb
 import numpy as np
@@ -191,12 +190,3 @@ def simulate(demand: np.ndarray, target: np.ndarray) -> Outcome:
         shelf -= sold
         stock += shelf
     return Outcome(lost, stock, ordered)
-
-
-def critical_ratio(margin: float, holding: float) -> float:
-    """Share of weeks that should end without running out, if a leftover unit waits one more week."""
-    return margin / (margin + holding * REVIEW)
-
-
-def z_for(level: float) -> float:
-    return NormalDist().inv_cdf(level)

@@ -111,7 +111,6 @@ TOTAL_MISS = {
 }
 PLAIN_COST = POLICY["last_week_plain"]["cost"]
 TEXTBOOK_STEP = pct(1 - POLICY["textbook"]["cost"] / PLAIN_COST)
-REPO = "https://github.com/AdityaKhetarpal/demand-forecaster"
 
 WORDS = {
     "description": f"Daily sales forecasts for 30,490 item and shop pairs, turned into a weekly stock order. "
