@@ -145,4 +145,7 @@ def test_the_whole_run_from_start_to_finish(tmp_path, monkeypatch):
     assert stock["savings"]["last_week_plain"]["low"] <= stock["savings"]["last_week_plain"]["saving"]
     for name, policy in stock["policies"].items():
         assert policy["cost"] == pytest.approx(policy["lost_profit"] + policy["holding"], rel=1e-6), name
-    assert len(result["examples"][0]["forecast"]) == 28
+    for e in result["examples"]:
+        assert len(e["forecast"]) == 28
+        assert e["model_targets"] == sorted(e["model_targets"])
+        assert e["model_targets"][orders.QUANTILES.index(stock["policies"]["model"]["dial"])] == e["targets"]["model"]

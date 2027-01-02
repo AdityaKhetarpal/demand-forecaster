@@ -4,12 +4,18 @@ name: Measure on the real data
 # Only the summary numbers are kept. The data is never stored in this repository.
 on:
   workflow_dispatch:
+    inputs:
+      models_run:
+        description: Reuse the models trained by this earlier run id, and only measure again
+        default: ""
 
 permissions:
   contents: read
+  actions: read
 
 jobs:
   plan:
+    if: inputs.models_run == ''
     runs-on: ubuntu-latest
     outputs:
       parts: ${{ steps.list.outputs.parts }}
@@ -44,6 +50,7 @@ jobs:
 
   measure:
     needs: train
+    if: ${{ !cancelled() && (needs.train.result == 'success' || inputs.models_run != '') }}
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
@@ -57,6 +64,8 @@ jobs:
           path: work
           pattern: models-*
           merge-multiple: true
+          run-id: ${{ inputs.models_run || github.run_id }}
+          github-token: ${{ github.token }}
       - run: forecaster run --out results/results.json
       - name: Print the results, so they can be read in this log
         run: python -c "print('RESULTS ' + open('results/results.json').read())"

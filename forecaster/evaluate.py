@@ -182,6 +182,8 @@ def examples(p: Panel, forecast: np.ndarray, test: StockTest, dials: dict, per_g
                         "actual": p.sales[i, TEST : TEST + 28].astype(int).tolist(),
                         "forecast": np.round(forecast[i], 2).tolist(),
                         "targets": {k: int(np.floor(test.targets[k][dials[k], i, night] + 0.5)) for k in POLICIES},
+                        # The model's target at every dial, so the website can change the costs.
+                        "model_targets": [int(np.floor(t[i, night] + 0.5)) for t in test.targets["model"]],
                         "ten_days": int(p.sales[i, TEST : TEST + orders.COVER].sum()),
                     }
                 )
